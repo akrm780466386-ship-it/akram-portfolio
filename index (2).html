@@ -1,0 +1,797 @@
+<!DOCTYPE html><html class="dark overflow-x-hidden" dir="rtl" lang="ar"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=5.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+/* Seamless Theme Transition Styles */
+* {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+/* Light mode overrides */
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+html.light .theme-bg-main {
+  background-color: #f8fafc !important;
+}
+html.light header {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+html.light .theme-card {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06) !important;
+}
+html.light .theme-card:hover {
+  background-color: #ffffff !important;
+  box-shadow: 0 10px 32px rgba(37, 115, 230, 0.12) !important;
+}
+html.light .theme-card-sub {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+html.light .theme-text-heading {
+  color: #0f172a !important;
+}
+html.light .theme-text-body {
+  color: #475569 !important;
+}
+html.light .theme-badge {
+  background-color: rgba(37, 115, 230, 0.08) !important;
+  border-color: rgba(37, 115, 230, 0.2) !important;
+  color: #1d4ed8 !important;
+}
+html.light footer {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+html.light #bottom-navigation-bar {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.1) !important;
+}
+html.light #sidebar-panel {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+  /* --- mobile (360-430px) polish --- */
+  @media (max-width: 639.98px) {
+    /* floating WhatsApp button: smaller and clear of the bottom nav */
+    aside.fixed[style] { bottom: 96px !important; }
+    aside.fixed > a { width: 48px !important; height: 48px !important; }
+    aside.fixed > a svg { width: 26px !important; height: 26px !important; }
+    /* header brand on one line */
+    header .theme-text-heading { white-space: nowrap; }
+    /* keep section headings from overflowing narrow phones */
+    #hero h1 { font-size: clamp(30px, 9.5vw, 40px); line-height: 1.15; }
+    /* comfortable tap targets for the gallery filters */
+    .filter-btn { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    /* project cards: a little more breathing room between rows */
+    #projects-grid { gap: 0.9rem; }
+  }
+  @media (max-width: 379.98px) {
+    header .theme-text-heading { font-size: 13px; }
+    header .theme-text-heading + span { display: none; }
+  }
+
+  @media (max-width: 639.98px) {
+    /* keep the fixed bottom nav from covering the last content and the hero CTAs */
+    main { padding-bottom: 104px; }
+    #hero { padding-top: 0.5rem; padding-bottom: 1.5rem; }
+    #hero .w-48.h-48 { width: 10rem; height: 10rem; }
+  }
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script>
+/* Robust navigation: every in-page link closes the drawer and scrolls to its section */
+(function () {
+  function closeDrawerNow() {
+    var drawer = document.getElementById('sidebar-overlay-drawer');
+    var panel = document.getElementById('sidebar-panel');
+    var backdrop = document.getElementById('sidebar-backdrop');
+    if (!drawer || !panel) return;
+    var isEn = document.documentElement.getAttribute('lang') === 'en';
+    panel.style.transform = isEn ? 'translateX(-100%)' : 'translateX(100%)';
+    if (backdrop) { backdrop.classList.remove('opacity-100'); backdrop.classList.add('opacity-0'); }
+    drawer.classList.remove('pointer-events-auto', 'opacity-100');
+    drawer.classList.add('pointer-events-none', 'opacity-0');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
+  }
+  function headerOffset() {
+    var hdr = document.querySelector('header');
+    return hdr ? Math.round(hdr.getBoundingClientRect().height) + 8 : 88;
+  }
+  function scrollToId(id) {
+    var el = document.getElementById(id);
+    var target = el ? Math.round(el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - headerOffset()) : 0;
+    if (target < 0) target = 0;
+    var start = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var dist = target - start;
+    if (Math.abs(dist) < 2) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !window.requestAnimationFrame) { window.scrollTo(0, target); return; }
+    var dur = Math.min(700, Math.max(260, Math.abs(dist) * 0.45));
+    var t0 = null, done = false;
+    function finish() { if (!done) { done = true; window.scrollTo(0, target); } }
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
+      window.scrollTo(0, Math.round(start + dist * e));
+      if (p < 1) { requestAnimationFrame(step); } else { done = true; }
+    }
+    requestAnimationFrame(step);
+    setTimeout(finish, dur + 250);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    var id = href.slice(1);
+    if (id && !document.getElementById(id)) return;
+    e.preventDefault();
+    closeDrawerNow();
+    if (!id) { window.scrollTo(0, 0); return; }
+    scrollToId(id);
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+  }, true);
+  window.addEventListener('hashchange', function () {
+    var id = location.hash.slice(1);
+    if (id && document.getElementById(id)) scrollToId(id);
+  });
+})();
+</script>
+<script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-primary-container":"#000414","tertiary-fixed-dim":"#ffb786","on-surface-variant":"#c2c6d6","error-container":"#93000a","inverse-surface":"#e1e2ec","on-background":"#e1e2ec","primary":"#adc6ff","on-surface":"#e1e2ec","surface-tint":"#adc6ff","inverse-on-surface":"#2e3038","on-error-container":"#ffdad6","on-tertiary-fixed-variant":"#723600","on-secondary":"#173059","secondary-fixed-dim":"#b0c6f9","tertiary-fixed":"#ffdcc6","primary-fixed-dim":"#adc6ff","outline-variant":"#424753","on-secondary-fixed-variant":"#304671","tertiary-container":"#bb5d00","surface-container-low":"#191b23","surface":"#11131a","secondary-container":"#324974","surface-bright":"#363941","surface-variant":"#32353c","on-primary-fixed-variant":"#004495","background":"#11131a","on-error":"#690005","surface-container":"#1d1f27","on-secondary-fixed":"#001a41","outline":"#8c909f","on-tertiary-fixed":"#311400","tertiary":"#ffb786","on-primary-fixed":"#001a42","surface-container-lowest":"#0b0e15","secondary":"#b0c6f9","error":"#ffb4ab","secondary-fixed":"#d8e2ff","inverse-primary":"#005ac2","primary-fixed":"#d8e2ff","on-primary":"#002e6a","surface-container-highest":"#32353c","surface-dim":"#11131a","surface-container-high":"#272a31","on-secondary-container":"#a2b8ea","on-tertiary":"#502400","on-tertiary-container":"#0d0300","primary-container":"#2573e6"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-tablet":"2rem",gutter:"1.5rem","space-xl":"2.5rem",margin:"4rem","space-lg":"1.5rem","gutter-mobile":"1rem","space-sm":"0.5rem","space-md":"1rem","margin-mobile":"1.25rem","space-xs":"0.25rem"},fontFamily:{"title-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"title-sm":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"]},fontSize:{"title-md":["20px",{lineHeight:"28px",fontWeight:"600"}],"headline-lg":["48px",{lineHeight:"56px",letterSpacing:"-0.03em",fontWeight:"700"}],"headline-lg-mobile":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-sm":["16px",{lineHeight:"24px",fontWeight:"600"}],"body-sm":["13px",{lineHeight:"20px",fontWeight:"400"}],"display-hero":["72px",{lineHeight:"80px",letterSpacing:"-0.04em",fontWeight:"800"}],"label-sm":["10px",{lineHeight:"14px",letterSpacing:"0.08em",fontWeight:"700"}],"display-hero-mobile":["40px",{lineHeight:"48px",letterSpacing:"-0.03em",fontWeight:"800"}],"body-lg":["18px",{lineHeight:"28px",fontWeight:"400"}],"headline-sm":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["15px",{lineHeight:"24px",fontWeight:"400"}],"headline-md":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}]}}}};</script><style>
+  /* anchor targets clear the fixed header */
+  [id]{scroll-margin-top:96px;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/85 backdrop-blur-2xl border-b border-outline-variant/15 shadow-[0_4px_24px_rgba(0,0,0,0.4)]"><div class="h-20 w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin flex items-center justify-between gap-space-sm sm:gap-space-md"><div class="flex items-center gap-2 sm:gap-3"><button aria-label="Open Navigation Menu" class="flex items-center justify-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2 rounded-full bg-surface-container-high/80 hover:bg-primary/15 text-on-surface hover:text-primary transition-all duration-300 border border-outline-variant/30 shadow-sm group cursor-pointer active:scale-95" id="open-sidebar-btn" type="button"><span class="material-symbols-outlined text-[22px] group-hover:rotate-90 transition-transform duration-300 text-primary">menu</span><span class="font-label-md text-label-md font-bold hidden md:inline text-on-surface group-hover:text-primary" data-header-i18n="menu_btn">القائمة</span></button><a class="flex items-center gap-2.5 group cursor-pointer" href="#hero"><div class="w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-tr from-primary-container via-surface-container-high to-secondary-container shadow-[0_0_14px_rgba(37,115,230,0.3)] group-hover:shadow-[0_0_22px_rgba(37,115,230,0.55)] transition-all overflow-hidden flex-shrink-0"><img alt="أكرم الحيدري" class="w-full h-full object-cover object-center rounded-full group-hover:scale-105 transition-transform duration-300" src="portrait.jpg"></div><div class="flex flex-col text-start"><span class="font-title-sm text-title-sm font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors leading-tight" data-header-i18n="brand_name">أكرم الحيدري</span><span class="font-label-sm text-label-sm text-on-surface-variant theme-text-body font-medium leading-none hidden sm:inline-block" data-header-i18n="brand_role">مصمم جرافيك &amp; هوية بصرية</span></div></a></div><div class="flex items-center gap-2 sm:gap-3"><button aria-label="تبديل المظهر / Toggle theme" class="w-10 h-10 rounded-full bg-surface-container-high/80 hover:bg-surface-container-highest border border-outline-variant/30 flex items-center justify-center text-on-surface hover:text-primary transition-all duration-300 shadow-sm cursor-pointer active:scale-95 theme-toggle-btn" id="theme-toggle" type="button"><span class="material-symbols-outlined text-[20px] transition-transform duration-300" id="header-theme-icon">light_mode</span></button><div class="flex items-center bg-surface-container-high/80 border border-outline-variant/30 rounded-full p-1 shadow-sm"><button aria-label="العربية" class="px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container shadow-sm transition-all duration-200 cursor-pointer lang-toggle-btn" id="lang-btn-ar" type="button">عربي</button><button aria-label="English" class="px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all duration-200 cursor-pointer lang-toggle-btn" id="lang-btn-en" type="button">EN</button></div><a class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 sm:py-2.5 rounded-full font-title-sm text-title-sm font-bold text-white shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_28px_rgba(37,99,235,0.6)] transition-all duration-300 hover:scale-[1.02] active:scale-95 bg-gradient-to-r from-blue-600 via-primary-container to-blue-500" href="#quick-cta-section" id="header-cta-btn"><span data-header-i18n="start_btn">ابدأ مشروعك</span><span class="material-symbols-outlined text-[18px] rtl:rotate-180" id="header-cta-arrow">arrow_forward</span></a></div></div></header><main class="w-full pt-20 bg-surface theme-bg-main min-h-[calc(100vh-80px)] overflow-x-hidden"><div class="flex flex-col w-full text-on-surface transition-colors duration-500 selection:bg-primary selection:text-on-primary overflow-x-hidden" id="portfolio-root"><div class="hidden sm:block lg:hidden w-full bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/10 px-margin-mobile py-2.5 overflow-x-auto no-scrollbar scroll-smooth"><div class="flex items-center gap-2 min-w-max mx-auto justify-center"><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-primary-container text-white shadow-sm font-bold" data-nav-i18n="home" href="#hero">الرئيسية</a><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high/70 text-on-surface-variant hover:text-primary transition-all border border-outline-variant/15" data-nav-i18n="works" href="#portfolio">الأعمال</a><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high/70 text-on-surface-variant hover:text-primary transition-all border border-outline-variant/15" data-nav-i18n="services" href="#services">خدماتي</a><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high/70 text-on-surface-variant hover:text-primary transition-all border border-outline-variant/15" data-nav-i18n="about" href="#quick-cta-section">من أنا</a><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high/70 text-on-surface-variant hover:text-primary transition-all border border-outline-variant/15" data-nav-i18n="testimonials" href="#quick-cta-section">آراء العملاء</a><a class="px-3.5 py-1 rounded-full font-label-md text-label-md bg-surface-container-high/70 text-on-surface-variant hover:text-primary transition-all border border-outline-variant/15" data-nav-i18n="contact" href="#quick-cta-section">تواصل</a></div></div>
+<!-- Ambient Glow Gradients -->
+<div class="relative w-full overflow-hidden">
+<div class="absolute -top-40 right-1/4 w-[600px] h-[600px] bg-primary-container/10 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse"></div>
+<div class="absolute top-[30%] -left-32 w-[550px] h-[550px] bg-secondary-container/15 rounded-full blur-[160px] pointer-events-none -z-10"></div>
+<div class="absolute top-[65%] right-10 w-[700px] h-[700px] bg-primary/5 rounded-full blur-[180px] pointer-events-none -z-10"></div>
+<!-- SECTION 1: HERO SECTION -->
+<section class="relative w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin pt-8 pb-space-xl" id="hero"><div class="flex flex-col items-center text-center max-w-4xl mx-auto space-y-space-md z-10 pt-2 pb-4"><div class="relative my-2 flex justify-center items-center"><div class="relative w-48 h-48 sm:w-60 sm:h-60 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-full p-1 bg-gradient-to-tr from-primary-container via-secondary-container to-primary shadow-2xl group"><div class="absolute -inset-2 bg-gradient-to-tr from-primary-container/30 to-secondary-container/30 rounded-full blur-xl opacity-75 group-hover:opacity-100 transition-opacity pointer-events-none"></div><div class="w-full h-full rounded-full overflow-hidden relative z-0 bg-surface-container-low"><img alt="أكرم الحيدري - Akram Al-Haidari Graphic Designer" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" src="portrait.jpg"></div></div></div><div class="inline-flex items-center gap-space-sm px-space-md py-1.5 rounded-full bg-surface-container-high/70 backdrop-blur-xl border border-outline-variant/20 shadow-sm theme-badge"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary-container"></span></span><span class="font-label-md text-label-md font-medium tracking-wide" data-i18n="hero.badge">متاح للمشاريع والتعاقدات الإبداعية 2025 • الهوية البصرية</span></div><div class="space-y-space-xs"><p class="font-title-sm text-title-sm text-secondary tracking-widest font-semibold uppercase" data-i18n="hero.role">مصمم جرافيك معتمد ومطور هويات بصرية</p><h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface theme-text-heading tracking-tight font-extrabold leading-tight" data-i18n="hero.name">أكرم الحيدري</h1><p class="font-headline-sm text-headline-sm text-primary-fixed-dim font-medium tracking-normal" data-i18n="hero.tagline">Akram Al-Haidari</p></div><p class="font-body-lg text-body-lg text-on-surface-variant theme-text-body max-w-2xl leading-relaxed mx-auto pt-1" data-i18n="hero.description">مصمم جرافيك، أصنع من الأفكار تصاميم بصرية مميزة، وأحوّل التفاصيل البسيطة إلى هويات وأعمال تترك أثرًا عميقًا في الذاكرة وتعكس الهيبة والأناقة العصرية.</p><div class="flex flex-wrap items-center justify-center gap-space-md pt-2"><a class="px-space-xl py-3 rounded-full bg-gradient-to-r from-blue-600 via-primary-container to-blue-500 text-white font-title-sm text-title-sm font-bold shadow-[0_0_24px_rgba(37,115,230,0.4)] hover:shadow-[0_0_36px_rgba(37,115,230,0.65)] transition-all hover:scale-[1.02] flex items-center gap-space-xs cursor-pointer" href="#portfolio"><span data-i18n="hero.btnWork">استكشف أعمالي</span><span class="material-symbols-outlined text-[20px]">arrow_downward</span></a><a class="px-space-xl py-3 rounded-full bg-surface-container-high/80 hover:bg-surface-container-highest text-on-surface theme-text-heading font-title-sm text-title-sm font-semibold hover:text-primary transition-all backdrop-blur-md shadow-sm border border-outline-variant/30 flex items-center gap-space-xs cursor-pointer" href="#quick-cta-section"><span data-i18n="hero.btnContact">تواصل معي</span><span class="material-symbols-outlined text-[20px] rtl:rotate-180">send</span></a></div><div class="pt-space-md grid grid-cols-3 gap-space-md sm:gap-space-lg max-w-md mx-auto w-full"><div class="flex flex-col items-center"><span class="font-headline-sm text-headline-sm font-extrabold text-primary" data-i18n="hero.statNum1">+120</span><span class="font-label-md text-label-md text-on-surface-variant theme-text-body" data-i18n="stats.p1">مشروع منجز</span></div><div class="flex flex-col items-center"><span class="font-headline-sm text-headline-sm font-extrabold text-secondary" data-i18n="hero.statNum2">+85</span><span class="font-label-md text-label-md text-on-surface-variant theme-text-body" data-i18n="stats.p2">عميل سعيد</span></div><div class="flex flex-col items-center"><span class="font-headline-sm text-headline-sm font-extrabold text-tertiary-fixed-dim" data-i18n="hero.statNum3">+5</span><span class="font-label-md text-label-md text-on-surface-variant theme-text-body" data-i18n="stats.p3">سنوات خبرة</span></div></div></div></section>
+<!-- SECTION 2: STATS & NUMBERS SECTION -->
+<div class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin pt-space-lg pb-space-xs text-center"><div class="max-w-3xl mx-auto flex flex-col items-center space-y-space-xs"><div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-surface-container-high/60 border border-outline-variant/20 backdrop-blur-md shadow-sm mb-1 theme-badge"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-sm text-label-sm font-bold tracking-wide" data-i18n="stats.badge">مسيرة إبداعية بالأرقام • Track Record &amp; Impact</span></div><h3 class="font-headline-sm text-headline-sm font-bold text-on-surface theme-text-heading tracking-tight" data-i18n="stats.heading">أرقام تعكس الثقة والاحترافية</h3><p class="font-body-md text-body-md text-on-surface-variant theme-text-body leading-relaxed max-w-2xl" data-i18n="stats.sub">نلتزم بتقديم حلول بصرية مخصصة ترتقي بهوية علامتك وتترك أثراً مستداماً لدى جمهورك المستهدف، مدعومة بخبرة تمتد لسنوات من العمل الدؤوب والإتقان الهندسي الدقيق.</p></div></div><section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin py-space-lg">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-gutter"><div class="p-4 sm:p-space-lg rounded-3xl bg-surface-container-low/70 backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-xl hover:bg-surface-container-high/60 transition-all duration-300 group theme-card"><div class="flex items-center justify-between pb-2 sm:pb-space-sm"><span class="material-symbols-outlined text-primary text-[26px] sm:text-[32px] group-hover:scale-110 transition-transform">folder_open</span><span class="font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant theme-text-body font-mono tracking-widest">01 / STAT</span></div><div class="font-display-hero text-[28px] sm:text-[36px] md:text-[42px] leading-tight font-black text-on-surface theme-text-heading tracking-tight group-hover:text-primary transition-colors">+120</div><div class="font-title-sm text-sm sm:text-title-sm font-bold text-on-surface theme-text-heading pt-1 sm:pt-space-xs" data-i18n="stats.card1.title">المشاريع المنجزة</div><p class="font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant theme-text-body pt-1 hidden xs:block sm:block" data-i18n="stats.card1.sub">مشاريع تصميمية مكتملة بدقة واحترافية عالية تلبي طموحات الأسواق الراقية.</p></div><div class="p-4 sm:p-space-lg rounded-3xl bg-surface-container-low/70 backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-xl hover:bg-surface-container-high/60 transition-all duration-300 group theme-card"><div class="flex items-center justify-between pb-2 sm:pb-space-sm"><span class="material-symbols-outlined text-secondary text-[26px] sm:text-[32px] group-hover:scale-110 transition-transform">sentiment_very_satisfied</span><span class="font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant theme-text-body font-mono tracking-widest">02 / STAT</span></div><div class="font-display-hero text-[28px] sm:text-[36px] md:text-[42px] leading-tight font-black text-on-surface theme-text-heading tracking-tight group-hover:text-secondary transition-colors">+85</div><div class="font-title-sm text-sm sm:text-title-sm font-bold text-on-surface theme-text-heading pt-1 sm:pt-space-xs" data-i18n="stats.card2.title">العملاء الموثوقون</div><p class="font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant theme-text-body pt-1 hidden xs:block sm:block" data-i18n="stats.card2.sub">شركاء نجاح وعلامات تجارية محلياً ودولياً في مختلف القطاعات التجارية.</p></div><div class="p-4 sm:p-space-lg rounded-3xl bg-surface-container-low/70 backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-xl hover:bg-surface-container-high/60 transition-all duration-300 group theme-card"><div class="flex items-center justify-between pb-2 sm:pb-space-sm"><span class="material-symbols-outlined text-primary-fixed-dim text-[26px] sm:text-[32px] group-hover:scale-110 transition-transform">history_edu</span><span class="font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant theme-text-body font-mono tracking-widest">03 / STAT</span></div><div class="font-display-hero text-[28px] sm:text-[36px] md:text-[42px] leading-tight font-black text-on-surface theme-text-heading tracking-tight group-hover:text-primary-fixed-dim transition-colors">+5</div><div class="font-title-sm text-sm sm:text-title-sm font-bold text-on-surface theme-text-heading pt-1 sm:pt-space-xs" data-i18n="stats.card3.title">سنوات من الخبرة</div><p class="font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant theme-text-body pt-1 hidden xs:block sm:block" data-i18n="stats.card3.sub">رحلة متواصلة من صقل المهارات الرقمية والابتكار البصري المتجدد.</p></div><div class="p-4 sm:p-space-lg rounded-3xl bg-surface-container-low/70 backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-xl hover:bg-surface-container-high/60 transition-all duration-300 group theme-card"><div class="flex items-center justify-between pb-2 sm:pb-space-sm"><span class="material-symbols-outlined text-tertiary-fixed-dim text-[26px] sm:text-[32px] group-hover:scale-110 transition-transform">auto_awesome</span><span class="font-label-sm text-[10px] sm:text-label-sm text-on-surface-variant theme-text-body font-mono tracking-widest">04 / STAT</span></div><div class="font-display-hero text-[28px] sm:text-[36px] md:text-[42px] leading-tight font-black text-on-surface theme-text-heading tracking-tight group-hover:text-tertiary-fixed-dim transition-colors">+450</div><div class="font-title-sm text-sm sm:text-title-sm font-bold text-on-surface theme-text-heading pt-1 sm:pt-space-xs" data-i18n="stats.card4.title">الأصول البصرية المنفذة</div><p class="font-body-sm text-[11px] sm:text-body-sm text-on-surface-variant theme-text-body pt-1 hidden xs:block sm:block" data-i18n="stats.card4.sub">من الشعارات والمطبوعات إلى حملات السوشيال ميديا والإعلانات التفاعلية.</p></div></div>
+</section>
+<!-- SECTION 3: PORTFOLIO SHOWCASE (CENTERPIECE) -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin py-space-xl" id="portfolio">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+<div class="space-y-space-xs text-start">
+<span class="font-label-sm text-label-sm text-primary tracking-widest uppercase font-bold flex items-center gap-1.5" data-i18n="portfolio.tag">معرض الأعمال المختارة</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg font-bold text-on-surface theme-text-heading tracking-tight" data-i18n="portfolio.title">أعمال مصاغة بدقة فائقة</h2>
+<p class="font-body-md text-body-md text-on-surface-variant theme-text-body max-w-xl" data-i18n="portfolio.sub">تصفح نخبة من مشاريع تصميم الهوية، المطبوعات، والإعلانات التي تم ابتكارها لتترك انطباعاً أصيلاً ومستداماً.</p>
+</div>
+<div class="flex items-center gap-space-xs self-start md:self-auto font-label-md text-label-md text-on-surface-variant theme-text-body">
+<span class="material-symbols-outlined text-[18px] text-primary">touch_app</span>
+<span data-i18n="portfolio.hint">انقر على أي عمل لمشاهدة التفاصيل الكاملة</span>
+</div>
+</div>
+<!-- Filter Tabs (4 Categories) -->
+<div class="flex items-center gap-2 overflow-x-auto pb-space-sm no-scrollbar scroll-smooth"><button class="filter-btn whitespace-nowrap px-5 py-2.5 rounded-full font-label-md text-label-md font-semibold transition-all bg-primary-container text-on-primary shadow-[0_0_16px_rgba(37,115,230,0.35)] active cursor-pointer" data-category="all" data-i18n="cat.all" type="button">الكل</button>
+<button class="filter-btn whitespace-nowrap px-5 py-2.5 rounded-full font-label-md text-label-md font-semibold transition-all hover:text-on-surface hover:bg-surface-container-highest bg-surface-container-high/60 text-on-surface-variant border border-outline-variant/15 cursor-pointer" data-category="identity" data-i18n="cat.identity" type="button">الهوية البصرية</button>
+<button class="filter-btn whitespace-nowrap px-5 py-2.5 rounded-full font-label-md text-label-md font-semibold transition-all hover:text-on-surface hover:bg-surface-container-highest bg-surface-container-high/60 text-on-surface-variant border border-outline-variant/15 cursor-pointer" data-category="logo" data-i18n="cat.logo" type="button">تصميم الشعارات</button>
+<button class="filter-btn whitespace-nowrap px-5 py-2.5 rounded-full font-label-md text-label-md font-semibold transition-all hover:text-on-surface hover:bg-surface-container-highest bg-surface-container-high/60 text-on-surface-variant border border-outline-variant/15 cursor-pointer" data-category="social" data-i18n="cat.social" type="button">تصاميم السوشيال ميديا</button></div>
+<!-- Project Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-gutter pt-space-md" id="projects-grid"><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="identity" data-id="1" style="display: block;"><div class="relative w-full aspect-[16/11] overflow-hidden bg-surface-container"><img alt="هوية استوديو المعمار الرفيع" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A luxury geometric typography logo and brand stationery mockup for a high-end architectural studio in dark obsidian, bioluminescent cyan embossing, matte black paper stock, studio lighting, hyper-detailed render." src="work-aura.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold" data-i18n="p1.badge">الهوية البصرية</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-primary font-semibold" data-i18n="p1.category">بناء الهوية البصرية • Visual Identity</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors" data-i18n="p1.title">هوية استوديو المعمار الرفيع (AURA Studio)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p1.desc">تطوير هوية بصرية كاملة تشمل الشعار الهندسي، نظم الطباعة، ومطبوعات فاخرة بلمسات الفويل الفضي والأسود المطفي.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Illustrator</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Photoshop</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">InDesign</span></div></div></div><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="logo" data-id="2" style="display: block;"><div class="relative w-full aspect-[16/11] overflow-hidden bg-surface-container"><img alt="شعار منصة فنتك كابيتال" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Monolithic modern Arabic calligraphic logo monogram for an elite fintech company, glowing neon electric cyan core with metallic dark tungsten finish, minimalist cyber style, award winning luxury aesthetic." src="work-fintech.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-secondary font-label-sm text-label-sm font-bold" data-i18n="p2.badge">تصميم الشعارات</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-secondary font-semibold" data-i18n="p2.category">شعار أيقوني • Monogram Logo</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-secondary transition-colors" data-i18n="p2.title">شعار منصة فنتك كابيتال (FinTech Capital)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p2.desc">دمج الخط الكوفي الهندسي برمزية العملات الرقمية لإنشاء علامة راسخة تنبض بالثقة والابتكار التكنولوجي.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Adobe Illustrator</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Grid System</span></div></div></div><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="social" data-id="3" style="display: block;"><div class="relative w-full aspect-[16/11] overflow-hidden bg-surface-container"><img alt="حملة إطلاق ساعات أورورا" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Futuristic cyber-minimalist social media carousel campaign set for luxury watch and jewelry launch, deep shadows, electric violet and cyan neon highlights, clean typography, editorial layout." src="work-aurora.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold" data-i18n="p3.badge">تصاميم السوشيال ميديا</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-primary font-semibold" data-i18n="p3.category">حملة سوشيال ميديا متكاملة • Social Suite</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors" data-i18n="p3.title">حملة إطلاق ساعات أورورا (Aurora Timepieces)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p3.desc">سلسلة بوستات وسيناريوهات تفاعلية لمنصات إنستغرام وتويتر رفعت التفاعل بنسبة 140% خلال أول أسبوع.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Photoshop</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Figma</span></div></div></div><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="social" data-id="4" style="display: block;"><div class="relative w-full aspect-square overflow-hidden bg-surface-container"><img alt="أساسيات التصميم — الغلاف" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="design-basics-1.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold" data-i18n="p4.badge">تصاميم السوشيال ميديا</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-primary font-semibold" data-i18n="p4.category">سلسلة سوشيال ميديا • Social Series</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors" data-i18n="p4.title">أساسيات التصميم</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p4.desc">سلسلة «أساسيات التصميم» على إنستغرام.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Instagram Carousel</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Arabic Typography</span></div></div></div><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="social" data-id="5" style="display: block;"><div class="relative w-full aspect-square overflow-hidden bg-surface-container"><img alt="أساسيات التصميم — الرسالة" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="design-basics-2.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold" data-i18n="p5.badge">تصاميم السوشيال ميديا</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-primary font-semibold" data-i18n="p5.category">سلسلة سوشيال ميديا • Social Series</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors" data-i18n="p5.title">أساسيات التصميم</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p5.desc">سلسلة «أساسيات التصميم» على إنستغرام.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Instagram Carousel</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Arabic Typography</span></div></div></div><div class="project-card group cursor-pointer rounded-3xl bg-surface-container-low border border-outline-variant/15 overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5 theme-card" data-category="social" data-id="6" style="display: block;"><div class="relative w-full aspect-square overflow-hidden bg-surface-container"><img alt="أساسيات التصميم — القواعد الثلاث" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="design-basics-3.jpg"><div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity"></div><div class="absolute top-4 start-4 px-3.5 py-1 rounded-full bg-surface-container-highest/80 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold" data-i18n="p6.badge">تصاميم السوشيال ميديا</div><div class="absolute bottom-4 end-4 w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-md"><span class="material-symbols-outlined text-[20px]">zoom_in</span></div></div><div class="p-space-md flex flex-col space-y-1.5 text-start"><span class="font-label-sm text-label-sm text-primary font-semibold" data-i18n="p6.category">سلسلة سوشيال ميديا • Social Series</span><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors" data-i18n="p6.title">أساسيات التصميم</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body line-clamp-2" data-i18n="p6.desc">سلسلة «أساسيات التصميم» على إنستغرام.</p><div class="pt-space-xs flex items-center gap-2 text-on-surface-variant theme-text-body font-label-sm text-label-sm"><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Instagram Carousel</span><span class="px-2.5 py-0.5 rounded-full bg-surface-container-high theme-card-sub">Arabic Typography</span></div></div></div></div>
+</section>
+<!-- SECTION 4: SERVICES SECTION (3 Core Services) -->
+<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin py-space-xl" id="services">
+<div class="space-y-space-xs text-start mb-space-lg">
+<span class="font-label-sm text-label-sm text-secondary tracking-widest uppercase font-bold flex items-center gap-1.5" data-i18n="services.tag">الخدمات والحلول الفنية</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg font-bold text-on-surface theme-text-heading tracking-tight" data-i18n="services.title">خدمات تصميمية تلبي تطلعات القمة</h2>
+<p class="font-body-md text-body-md text-on-surface-variant theme-text-body max-w-2xl" data-i18n="services.sub">حلول بصرية مدروسة تجمع بين الفهم العميق لسلوك الجمهور والبراعة التقنية لترسيخ حضور علامتك في السوق.</p>
+</div>
+<!-- Services Grid: 3 Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-gutter"><div class="p-space-lg rounded-3xl bg-surface-container-low backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-2xl hover:bg-surface-container-high/80 transition-all duration-300 group flex flex-col justify-between theme-card"><div><div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary transition-all shadow-sm mb-space-md theme-card-sub"><span class="material-symbols-outlined text-[28px]">style</span></div><div class="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold mb-2" data-i18n="s1.tag">بناء الهوية المتكاملة</div><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-primary transition-colors pb-2" data-i18n="s1.title">الهوية البصرية والشعارات (Brand Identity)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body leading-relaxed" data-i18n="s1.desc">صياغة منظومة بصرية متكاملة وشعارات هندسية راسخة، تشمل لوحات الألوان، نظم الخطوط، وإرشادات العلامة لترسيخ هيبة مشروعك في أذهان الجمهور.</p></div><div class="pt-space-md border-t border-outline-variant/10 mt-space-md flex items-center justify-between"><a class="inline-flex items-center text-primary font-label-md text-label-md font-semibold gap-1.5 px-4 py-2 rounded-full hover:bg-primary/10 transition-all cursor-pointer" href="#quick-cta-section"><span data-i18n="services.order">اطلب هذه الخدمة</span><span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_forward</span></a><span class="font-label-sm text-label-sm text-on-surface-variant theme-text-body font-mono">01 / SERVICE</span></div></div><div class="p-space-lg rounded-3xl bg-surface-container-low backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-2xl hover:bg-surface-container-high/80 transition-all duration-300 group flex flex-col justify-between theme-card"><div><div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-secondary group-hover:bg-secondary-container group-hover:text-on-secondary transition-all shadow-sm mb-space-md theme-card-sub"><span class="material-symbols-outlined text-[28px]">devices</span></div><div class="inline-block px-3 py-1 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold mb-2" data-i18n="s2.tag">التجارب الرقمية الحديثة</div><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-secondary transition-colors pb-2" data-i18n="s2.title">تصميم الواجهات وتجربة المستخدم (UI/UX)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body leading-relaxed" data-i18n="s2.desc">تصميم واجهات مواقع وتطبيقات عصرية تتوافق بسلاسة تامة مع كافة أحجام الشاشات (الجوال واللابتوب) وترتكز على سهولة الاستخدام وأعلى معايير التفاعل.</p></div><div class="pt-space-md border-t border-outline-variant/10 mt-space-md flex items-center justify-between"><a class="inline-flex items-center text-secondary font-label-md text-label-md font-semibold gap-1.5 px-4 py-2 rounded-full hover:bg-secondary/10 transition-all cursor-pointer" href="#quick-cta-section"><span data-i18n="services.order">اطلب هذه الخدمة</span><span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_forward</span></a><span class="font-label-sm text-label-sm text-on-surface-variant theme-text-body font-mono">02 / SERVICE</span></div></div><div class="p-space-lg rounded-3xl bg-surface-container-low backdrop-blur-xl border border-outline-variant/15 shadow-md hover:shadow-2xl hover:bg-surface-container-high/80 transition-all duration-300 group flex flex-col justify-between theme-card"><div><div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-tertiary-fixed-dim group-hover:bg-tertiary-container group-hover:text-on-tertiary transition-all shadow-sm mb-space-md theme-card-sub"><span class="material-symbols-outlined text-[28px]">campaign</span></div><div class="inline-block px-3 py-1 rounded-full bg-tertiary-container/20 text-tertiary-fixed-dim font-label-sm text-label-sm font-semibold mb-2" data-i18n="s3.tag">الحملات والتسويق البصري</div><h3 class="font-title-md text-title-md font-bold text-on-surface theme-text-heading group-hover:text-tertiary-fixed-dim transition-colors pb-2" data-i18n="s3.title">الإعلانات والمواد التسويقية (Commercial Media)</h3><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body leading-relaxed" data-i18n="s3.desc">إنتاج حملات إعلانية مبتكرة للسوشيال ميديا، المطبوعات التجارية، ومواد التغليف الاحترافية بدمج رقمي سينمائي يضاعف معدلات الانتشار والتحويل.</p></div><div class="pt-space-md border-t border-outline-variant/10 mt-space-md flex items-center justify-between"><a class="inline-flex items-center text-tertiary-fixed-dim font-label-md text-label-md font-semibold gap-1.5 px-4 py-2 rounded-full hover:bg-tertiary/10 transition-all cursor-pointer" href="#quick-cta-section"><span data-i18n="services.order">اطلب هذه الخدمة</span><span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_forward</span></a><span class="font-label-sm text-label-sm text-on-surface-variant theme-text-body font-mono">03 / SERVICE</span></div></div></div>
+</section>
+</div>
+<!-- INTERACTIVE MODAL / LIGHTBOX -->
+<div class="fixed inset-0 z-50 bg-surface-container-lowest/90 backdrop-blur-2xl flex items-center justify-center p-space-md hidden" id="project-modal">
+<div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-surface-container-low border border-outline-variant/20 shadow-2xl p-space-md md:p-space-lg text-start theme-card">
+<button class="absolute top-5 end-5 w-10 h-10 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-on-surface transition-colors cursor-pointer" id="modal-close" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<div class="w-full aspect-[16/9] rounded-2xl overflow-hidden bg-surface-container mb-space-md mt-8 md:mt-0">
+<img alt="Detail View" class="w-full h-full object-cover" id="modal-img" src="">
+</div>
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="px-3 py-1 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm font-bold" id="modal-category">الهوية البصرية</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant theme-text-body font-mono" id="modal-year">2024 / 2025</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface theme-text-heading" id="modal-title">هوية استوديو المعمار الرفيع (AURA Studio)</h3>
+<p class="font-body-md text-body-md text-on-surface-variant theme-text-body leading-relaxed pt-space-xs" id="modal-desc">تطوير هوية بصرية كاملة تشمل الشعار الهندسي، نظم الطباعة، ومطبوعات فاخرة بلمسات الفويل الفضي والأسود المطفي.</p>
+<div class="p-space-md rounded-2xl bg-surface-container-high/60 border border-outline-variant/15 mt-space-md space-y-space-xs theme-card-sub">
+<h5 class="font-title-sm text-title-sm font-semibold text-on-surface theme-text-heading" data-i18n="modal.specs">الرؤية والمنهجية الفنية:</h5>
+<p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body leading-relaxed" id="modal-rationale">تم بناء الشعار بالاعتماد على النسبة الذهبية والخطوط العمودية التي تعكس الصمود والشموخ المعماري مع درجات متدرجة من السيان والرمادي الداكن.</p>
+<div class="pt-2 flex flex-wrap gap-2" id="modal-tools"></div>
+</div>
+<div class="pt-space-md flex justify-end">
+<a class="px-6 py-3 rounded-full bg-gradient-to-r from-blue-600 to-primary-container text-white font-title-sm text-title-sm font-bold shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer" href="#quick-cta-section" id="modal-cta">
+            طلب تصميم مشابه لهذا المشروع
+          </a>
+</div>
+</div>
+</div>
+</div>
+</div></main><aside class="fixed start-6 z-40" style="bottom: 84px;"><a aria-label="WhatsApp Quick Contact" class="flex items-center justify-center w-14 h-14 rounded-full shadow-[0_10px_25px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.6)] hover:scale-110 transition-all duration-300 relative group" href="https://wa.me/967780466386?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D8%AF%D9%85" rel="noopener noreferrer" style="background-color: rgb(37, 211, 102);" target="_blank"><span class="absolute inset-0 rounded-full animate-ping opacity-25" style="background-color: #25D366;"></span><svg class="w-8 h-8 fill-white relative z-10" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.08L2 22l5.09-1.34C8.54 21.48 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.84 14.16c-.2.57-1.16 1.09-1.61 1.13-.42.04-.96.06-2.77-.69-2.31-.96-3.8-3.32-3.92-3.48-.11-.15-.94-1.25-.94-2.39 0-1.14.6-1.7.81-1.93.21-.23.47-.29.62-.29.16 0 .31 0 .45.01.15.01.35-.06.54.41.2.48.69 1.68.75 1.8.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.25.25-.11.49.14.24.63 1.04 1.35 1.68.93.83 1.71 1.09 1.95 1.21.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.54-.12.22.08 1.41.66 1.65.78.24.12.4.18.46.28.06.1.06.58-.14 1.15z"></path></svg></a></aside><div aria-hidden="true" class="fixed inset-0 z-50 pointer-events-none transition-opacity duration-300 opacity-0 overflow-hidden" id="sidebar-overlay-drawer"><div class="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-xl transition-opacity duration-300 opacity-0 cursor-pointer" id="sidebar-backdrop"></div><aside class="absolute top-0 bottom-0 w-full max-w-[390px] sm:max-w-[420px] bg-surface-container-low border-outline-variant/20 shadow-2xl flex flex-col justify-between p-5 transform transition-transform duration-300 ease-out overflow-y-auto z-10 rtl:right-0 rtl:border-s" id="sidebar-panel" style="transform: translateX(100%);"><div class="space-y-4"><div class="flex items-center justify-between pb-4 border-b border-outline-variant/15"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full overflow-hidden p-[1.5px] bg-gradient-to-tr from-primary-container via-surface-container-high to-secondary-container shadow-md flex-shrink-0"><img alt="أكرم الحيدري" class="w-full h-full object-cover object-center rounded-full" src="portrait.jpg"></div><div class="flex flex-col text-start"><span class="font-title-sm text-title-sm font-bold text-on-surface theme-text-heading drawer-brand-name" data-drawer-i18n="brand_name">أكرم الحيدري</span><span class="font-label-sm text-label-sm text-primary font-medium tracking-wide" data-drawer-i18n="brand_role">مصمم جرافيك &amp; فنان بصري</span></div></div><button aria-label="Close Drawer" class="w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors cursor-pointer border border-outline-variant/20" id="close-sidebar-btn" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button></div><nav class="flex flex-col space-y-1.5 pt-1" id="drawer-nav"><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#hero"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-primary group-hover:scale-110 transition-transform">home</span><span data-drawer-i18n="home">الرئيسية</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#portfolio"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform">photo_library</span><span data-drawer-i18n="works">أعمالي وسجل المشاريع</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#services"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-primary-fixed-dim group-hover:scale-110 transition-transform">token</span><span data-drawer-i18n="services">خدماتي والحلول الفنية</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#quick-cta-section"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim group-hover:scale-110 transition-transform">person</span><span data-drawer-i18n="about">من أنا والبيان الفني</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#quick-cta-section"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-primary group-hover:scale-110 transition-transform">verified</span><span data-drawer-i18n="testimonials">آراء العملاء والشركاء</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a><a class="drawer-link flex items-center justify-between px-4 py-3 rounded-full text-on-surface theme-text-heading font-title-sm text-title-sm hover:bg-surface-container-high hover:text-primary transition-all group" href="#quick-cta-section"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform">mail</span><span data-drawer-i18n="contact">تواصل معي</span></div><span class="material-symbols-outlined text-[16px] text-outline rtl:rotate-180 transition-transform">chevron_right</span></a></nav></div><div class="space-y-4 pt-4 border-t border-outline-variant/15"><div class="p-4 rounded-3xl bg-surface-container space-y-3 theme-card-sub"><div class="flex items-center justify-between"><span class="font-label-md text-label-md text-on-surface-variant theme-text-body font-medium" data-drawer-i18n="lang_label">اللغة / Language</span><div class="flex items-center bg-surface-container-low p-1 rounded-full border border-outline-variant/20"><button class="px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container transition-all cursor-pointer lang-toggle-btn" id="drawer-lang-ar" type="button">عربي</button><button class="px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer lang-toggle-btn" id="drawer-lang-en" type="button">EN</button></div></div><div class="flex items-center justify-between"><span class="font-label-md text-label-md text-on-surface-variant theme-text-body font-medium" data-drawer-i18n="theme_label">المظهر / Theme</span><button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:text-primary transition-all font-label-md text-label-md border border-outline-variant/20 cursor-pointer theme-toggle-btn" id="drawer-theme-toggle" type="button"><span class="material-symbols-outlined text-[16px]" id="drawer-theme-icon">light_mode</span><span id="drawer-theme-text">داكن</span></button></div></div><div class="flex flex-col gap-2.5"><a class="drawer-link w-full py-3 px-5 rounded-full bg-gradient-to-r from-blue-600 via-primary-container to-blue-500 text-white font-title-sm text-title-sm font-bold text-center shadow-[0_0_20px_rgba(37,115,230,0.35)] hover:shadow-[0_0_28px_rgba(37,115,230,0.55)] transition-all flex items-center justify-center gap-space-xs cursor-pointer" href="#quick-cta-section" id="drawer-start-btn"><span data-drawer-i18n="start_project">ابدأ مشروعك الفاخر</span><span class="material-symbols-outlined text-[18px] rtl:rotate-180">arrow_forward</span></a><a class="w-full py-2.5 px-5 rounded-full bg-surface-container text-on-surface theme-text-heading hover:text-primary hover:bg-surface-container-high border border-outline-variant/20 font-label-md text-label-md font-semibold text-center transition-all flex items-center justify-center gap-2 theme-card-sub" href="https://wa.me/967780466386?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D8%AF%D9%85" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined text-[18px] text-emerald-400">chat</span><span data-drawer-i18n="whatsapp_chat">محادثة واتساب مباشرة</span></a></div><div class="text-center font-label-sm text-label-sm text-on-surface-variant theme-text-body" data-drawer-i18n="copyright">© 2025 أكرم الحيدري. جميع الحقوق محفوظة.</div></div></aside></div><section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin py-space-xl relative z-10" id="quick-cta-section"><div class="max-w-[640px] mx-auto rounded-3xl p-8 md:p-12 text-center text-on-primary relative overflow-hidden border border-outline-variant/20 shadow-2xl" style="background: linear-gradient(145deg, rgb(25, 27, 35) 0%, rgb(17, 19, 26) 100%);"><div class="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div><div class="absolute -left-16 -bottom-16 w-48 h-48 rounded-full bg-black/10 blur-2xl pointer-events-none"></div><div class="relative z-10 flex flex-col items-center"><div class="relative w-[60px] h-[60px] rounded-full flex items-center justify-center mb-5" style="background: rgba(37, 115, 230, 0.2); border: 1px solid rgba(173, 198, 255, 0.3);"><svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><rect height="16" rx="2" width="20" x="2" y="4"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[10px] font-bold shadow-sm">✦</span></div><h2 class="text-[28px] md:text-[34px] font-bold text-white tracking-tight leading-snug mb-3" data-i18n="cta.heading">هل لديك مشروع قادم؟</h2><p class="font-body-md max-w-md mx-auto leading-relaxed mb-8" data-i18n="cta.sub" style="color: rgba(255, 255, 255, 0.9);">يسعدني تحويل رؤيتك إلى تجربة بصرية ملموسة تعزز مكانة علامتك في السوق.</p><div class="w-full flex flex-col gap-3.5 mb-6"><a class="w-full py-3.5 px-6 rounded-full font-bold flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.02] shadow-[0_4px_20px_rgba(255,255,255,0.2)] hover:shadow-[0_8px_25px_rgba(255,255,255,0.3)] bg-white text-zinc-900 cursor-pointer" href="https://wa.me/967780466386?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D8%AF%D9%85" rel="noopener noreferrer" target="_blank"><svg class="w-5 h-5 fill-current text-zinc-900" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.08L2 22l5.09-1.34C8.54 21.48 10.22 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.84 14.16c-.2.57-1.16 1.09-1.61 1.13-.42.04-.96.06-2.77-.69-2.31-.96-3.8-3.32-3.92-3.48-.11-.15-.94-1.25-.94-2.39 0-1.14.6-1.7.81-1.93.21-.23.47-.29.62-.29.16 0 .31 0 .45.01.15.01.35-.06.54.41.2.48.69 1.68.75 1.8.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.25.25-.11.49.14.24.63 1.04 1.35 1.68.93.83 1.71 1.09 1.95 1.21.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.54-.12.22.08 1.41.66 1.65.78.24.12.4.18.46.28.06.1.06.58-.14 1.15z"></path></svg><span class="text-[16px]" data-i18n="cta.waBtn">محادثة واتساب مباشرة</span></a><a class="w-full py-3.5 px-6 rounded-full font-bold flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.02] shadow-[0_4px_24px_rgba(37,115,230,0.4)] hover:shadow-[0_8px_32px_rgba(37,115,230,0.6)] text-white bg-gradient-to-r from-blue-600 via-primary-container to-blue-500 cursor-pointer" href="#portfolio"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg><span class="text-[16px]" data-i18n="cta.exploreBtn">تصفح تفاصيل الأعمال</span></a></div><div class="flex items-center justify-center gap-2 font-label-md text-label-md tracking-wide" style="color: rgba(255, 255, 255, 0.85);"><span class="flex items-center gap-1"><svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="cta.badge1">رد سريع ومباشر</span></span><span class="mx-1 text-white/50">•</span><span class="flex items-center gap-1"><svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="cta.badge2">سرية تامة للمشاريع</span></span></div></div></div></section><footer class="w-full bg-surface-container-lowest border-t border-outline-variant/10 py-space-xl" style="padding-bottom: 96px;"><div class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-tablet lg:px-margin"><div class="grid grid-cols-1 md:grid-cols-12 gap-gutter items-start pb-space-lg"><div class="md:col-span-6 space-y-space-sm"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center"><span class="font-title-sm text-title-sm text-primary font-bold">AH</span></div><span class="font-title-md text-title-md text-on-surface theme-text-heading font-bold" data-i18n="footer.name">أكرم الحيدري | Akram Al-Haidari</span></div><p class="font-body-md text-body-md text-on-surface-variant theme-text-body max-w-lg leading-relaxed" data-i18n="footer.bio">استوديو التصميم الإبداعي والهوية البصرية الراقية والتجارب الرقمية ثلاثية الأبعاد. نصيغ رؤى بصرية متفردة تعزز مكانة العلامات التجارية الفاخرة عالمياً.</p></div><div class="md:col-span-3 space-y-space-xs"><div class="font-title-sm text-title-sm text-on-surface theme-text-heading font-semibold" data-i18n="footer.linksTitle">روابط سريعة</div><ul class="space-y-1.5"><li><a class="font-body-sm text-body-sm text-on-surface-variant theme-text-body hover:text-primary transition-colors" data-i18n="footer.l1" href="#hero">الرئيسية</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant theme-text-body hover:text-primary transition-colors" data-i18n="footer.l2" href="#portfolio">أعمالي وسجل المشاريع</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant theme-text-body hover:text-primary transition-colors" data-i18n="footer.l3" href="#services">الخدمات والحلول الفنية</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant theme-text-body hover:text-primary transition-colors" data-i18n="footer.l4" href="#quick-cta-section">عن المصمم والبيان الإبداعي</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant theme-text-body hover:text-primary transition-colors" data-i18n="footer.l5" href="#quick-cta-section">شهادات العملاء والشركاء</a></li></ul></div><div class="md:col-span-3 space-y-space-xs"><div class="font-title-sm text-title-sm text-on-surface theme-text-heading font-semibold" data-i18n="footer.contactTitle">الاتصال والتواصل</div><p class="font-body-sm text-body-sm text-on-surface-variant theme-text-body" data-i18n="footer.contactSub">متاح للمشاريع الاستراتيجية والتعاون الفني الدولي.</p><div class="flex items-center gap-space-sm pt-2"><a aria-label="Email" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all" href="mailto:akrm780466386@gmail.com"><span class="material-symbols-outlined text-[18px]">mail</span></a><a aria-label="Portfolio" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all" href="#portfolio"><span class="material-symbols-outlined text-[18px]">palette</span></a><a aria-label="Global Location" class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-all" href="#quick-cta-section"><span class="material-symbols-outlined text-[18px]">public</span></a></div></div></div><div class="pt-space-md border-t border-outline-variant/10 flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-md text-label-md text-on-surface-variant theme-text-body"><div><span data-i18n="footer.copy">© 2025 أكرم الحيدري. جميع الحقوق محفوظة. صُمم بحرفية رقمية فائقة.</span></div><div class="flex items-center gap-space-md"><span class="text-primary">Cyber-Minimalism &amp; Haute Visual Identity</span></div></div></div></footer>
+<nav aria-label="التنقل الرئيسي" class="fixed bottom-4 z-40 inset-x-0 mx-auto w-max max-w-[calc(100vw-32px)] sm:max-w-md bg-surface-container-high/80 backdrop-blur-2xl border border-outline-variant/30 rounded-full shadow-2xl p-1.5 transition-all duration-300" id="bottom-navigation-bar"><div class="flex items-center justify-center gap-1 sm:gap-2 px-1"><a aria-current="page" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-1.5 px-3.5 sm:px-4 rounded-full bg-primary/10 text-primary shadow-[0_0_16px_rgba(173,198,255,0.25)] transition-all duration-300 group" href="#hero"><div class="relative flex items-center justify-center w-5 h-5"><svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div><span class="text-[11px] font-bold text-primary tracking-wide" data-bottom-i18n="home">الرئيسية</span></a><a class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-1.5 px-3.5 sm:px-4 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-all duration-300 group" href="#portfolio"><div class="flex items-center justify-center w-5 h-5"><svg class="w-5 h-5 opacity-75 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="7" rx="1" width="7" x="3" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="14"></rect><rect height="7" rx="1" width="7" x="3" y="14"></rect></svg></div><span class="text-[11px] font-medium text-on-surface-variant group-hover:text-on-surface" data-bottom-i18n="works">الأعمال</span></a><a class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-1.5 px-3.5 sm:px-4 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-all duration-300 group" href="#services"><div class="flex items-center justify-center w-5 h-5"><svg class="w-5 h-5 opacity-75 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg></div><span class="text-[11px] font-medium text-on-surface-variant group-hover:text-on-surface" data-bottom-i18n="services">خدماتي</span></a><a class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-1.5 px-3.5 sm:px-4 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-all duration-300 group" href="#quick-cta-section"><div class="flex items-center justify-center w-5 h-5"><svg class="w-5 h-5 opacity-75 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div><span class="text-[11px] font-medium text-on-surface-variant group-hover:text-on-surface" data-bottom-i18n="contact">تواصل</span></a></div></nav>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // --- Complete Bilingual Dictionary ---
+  const i18nData = {
+    ar: {
+      "menu_btn": "القائمة",
+      "brand_name": "أكرم الحيدري",
+      "brand_role": "مصمم جرافيك & هوية بصرية",
+      "start_btn": "ابدأ مشروعك",
+      "hero.badge": "متاح للمشاريع والتعاقدات الإبداعية 2025 • الهوية البصرية",
+      "hero.role": "مصمم جرافيك معتمد ومطور هويات بصرية",
+      "hero.name": "أكرم الحيدري",
+      "hero.tagline": "Akram Al-Haidari",
+      "hero.description": "مصمم جرافيك، أصنع من الأفكار تصاميم بصرية مميزة، وأحوّل التفاصيل البسيطة إلى هويات وأعمال تترك أثرًا عميقًا في الذاكرة وتعكس الهيبة والأناقة العصرية.",
+      "hero.btnWork": "استكشف أعمالي",
+      "hero.btnContact": "تواصل معي",
+      "hero.statNum1": "+120",
+      "hero.statNum2": "+85",
+      "hero.statNum3": "+5",
+      "stats.p1": "مشروع منجز",
+      "stats.p2": "عميل سعيد",
+      "stats.p3": "سنوات خبرة",
+      "stats.badge": "مسيرة إبداعية بالأرقام • Track Record & Impact",
+      "stats.heading": "أرقام تعكس الثقة والاحترافية",
+      "stats.sub": "نلتزم بتقديم حلول بصرية مخصصة ترتقي بهوية علامتك وتترك أثراً مستداماً لدى جمهورك المستهدف، مدعومة بخبرة تمتد لسنوات من العمل الدؤوب والإتقان الهندسي الدقيق.",
+      "stats.card1.title": "المشاريع المنجزة",
+      "stats.card1.sub": "مشاريع تصميمية مكتملة بدقة واحترافية عالية تلبي طموحات الأسواق الراقية.",
+      "stats.card2.title": "العملاء الموثوقون",
+      "stats.card2.sub": "شركاء نجاح وعلامات تجارية محلياً ودولياً في مختلف القطاعات التجارية.",
+      "stats.card3.title": "سنوات من الخبرة",
+      "stats.card3.sub": "رحلة متواصلة من صقل المهارات الرقمية والابتكار البصري المتجدد.",
+      "stats.card4.title": "الأصول البصرية المنفذة",
+      "stats.card4.sub": "من الشعارات والمطبوعات إلى حملات السوشيال ميديا والإعلانات التفاعلية.",
+      "portfolio.tag": "معرض الأعمال المختارة",
+      "portfolio.title": "أعمال مصاغة بدقة فائقة",
+      "portfolio.sub": "تصفح نخبة من مشاريع تصميم الهوية، المطبوعات، والإعلانات التي تم ابتكارها لتترك انطباعاً أصيلاً ومستداماً.",
+      "portfolio.hint": "انقر على أي عمل لمشاهدة التفاصيل الكاملة",
+      "cat.all": "الكل",
+      "cat.identity": "الهوية البصرية",
+      "cat.logo": "تصميم الشعارات",
+      "cat.social": "تصاميم السوشيال ميديا",
+      "p1.badge": "الهوية البصرية",
+      "p1.category": "بناء الهوية البصرية • Visual Identity",
+      "p1.title": "هوية استوديو المعمار الرفيع (AURA Studio)",
+      "p1.desc": "تطوير هوية بصرية كاملة تشمل الشعار الهندسي، نظم الطباعة، ومطبوعات فاخرة بلمسات الفويل الفضي والأسود المطفي.",
+      "p2.badge": "تصميم الشعارات",
+      "p2.category": "شعار أيقوني • Monogram Logo",
+      "p2.title": "شعار منصة فنتك كابيتال (FinTech Capital)",
+      "p2.desc": "دمج الخط الكوفي الهندسي برمزية العملات الرقمية لإنشاء علامة راسخة تنبض بالثقة والابتكار التكنولوجي.",
+      "p3.badge": "تصاميم السوشيال ميديا",
+      "p3.category": "حملة سوشيال ميديا متكاملة • Social Suite",
+      "p3.title": "حملة إطلاق ساعات أورورا (Aurora Timepieces)",
+      "p3.desc": "سلسلة بوستات وسيناريوهات تفاعلية لمنصات إنستغرام وتويتر رفعت التفاعل بنسبة 140% خلال أول أسبوع.",
+      "p4.badge": "تصاميم السوشيال ميديا",
+      "p4.category": "سلسلة سوشيال ميديا • Social Series",
+      "p4.title": "أساسيات التصميم — الغلاف",
+      "p4.desc": "غلاف سلسلة «أساسيات التصميم» على إنستغرام: تايبوغرافي عربي كبير بلمسة ذهبية على خلفية فاتحة.",
+      "p5.badge": "تصاميم السوشيال ميديا",
+      "p5.category": "سلسلة سوشيال ميديا • Social Series",
+      "p5.title": "أساسيات التصميم — الرسالة",
+      "p5.desc": "شريحة تعالج الفرق بين التصميم الجميل والتصميم الناجح: «مش كل تصميم جميل… تصميم ناجح!»",
+      "p6.badge": "تصاميم السوشيال ميديا",
+      "p6.category": "سلسلة سوشيال ميديا • Social Series",
+      "p6.title": "أساسيات التصميم — القواعد الثلاث",
+      "p6.desc": "شريحة تشرح ثلاث قواعد تخلي التصميم أقوى: التباين، التسلسل البصري، والمساحات الفارغة.",
+      "services.tag": "الخدمات والحلول الفنية",
+      "services.title": "خدمات تصميمية تلبي تطلعات القمة",
+      "services.sub": "حلول بصرية مدروسة تجمع بين الفهم العميق لسلوك الجمهور والبراعة التقنية لترسيخ حضور علامتك في السوق.",
+      "s1.tag": "بناء الهوية المتكاملة",
+      "s1.title": "الهوية البصرية والشعارات (Brand Identity)",
+      "s1.desc": "صياغة منظومة بصرية متكاملة وشعارات هندسية راسخة، تشمل لوحات الألوان، نظم الخطوط، وإرشادات العلامة لترسيخ هيبة مشروعك في أذهان الجمهور.",
+      "s2.tag": "التجارب الرقمية الحديثة",
+      "s2.title": "تصميم الواجهات وتجربة المستخدم (UI/UX)",
+      "s2.desc": "تصميم واجهات مواقع وتطبيقات عصرية تتوافق بسلاسة تامة مع كافة أحجام الشاشات (الجوال واللابتوب) وترتكز على سهولة الاستخدام وأعلى معايير التفاعل.",
+      "s3.tag": "الحملات والتسويق البصري",
+      "s3.title": "الإعلانات والمواد التسويقية (Commercial Media)",
+      "s3.desc": "إنتاج حملات إعلانية مبتكرة للسوشيال ميديا، المطبوعات التجارية، ومواد التغليف الاحترافية بدمج رقمي سينمائي يضاعف معدلات الانتشار والتحويل.",
+      "services.order": "اطلب هذه الخدمة",
+      "modal.specs": "الرؤية والمنهجية الفنية:",
+      "modal.cta": "طلب تصميم مشابه لهذا المشروع",
+      "cta.heading": "هل لديك مشروع قادم؟",
+      "cta.sub": "يسعدني تحويل رؤيتك إلى تجربة بصرية ملموسة تعزز مكانة علامتك في السوق.",
+      "cta.waBtn": "محادثة واتساب مباشرة",
+      "cta.exploreBtn": "تصفح تفاصيل الأعمال",
+      "cta.badge1": "رد سريع ومباشر",
+      "cta.badge2": "سرية تامة للمشاريع",
+      "footer.name": "أكرم الحيدري | Akram Al-Haidari",
+      "footer.bio": "استوديو التصميم الإبداعي والهوية البصرية الراقية والتجارب الرقمية ثلاثية الأبعاد. نصيغ رؤى بصرية متفردة تعزز مكانة العلامات التجارية الفاخرة عالمياً.",
+      "footer.linksTitle": "روابط سريعة",
+      "footer.l1": "الرئيسية",
+      "footer.l2": "أعمالي وسجل المشاريع",
+      "footer.l3": "الخدمات والحلول الفنية",
+      "footer.l4": "عن المصمم والبيان الإبداعي",
+      "footer.l5": "شهادات العملاء والشركاء",
+      "footer.contactTitle": "الاتصال والتواصل",
+      "footer.contactSub": "متاح للمشاريع الاستراتيجية والتعاون الفني الدولي.",
+      "footer.copy": "© 2025 أكرم الحيدري. جميع الحقوق محفوظة. صُمم بحرفية رقمية فائقة."
+    },
+    en: {
+      "menu_btn": "Menu",
+      "brand_name": "Akram Al-Haidari",
+      "brand_role": "Graphic & Brand Identity Designer",
+      "start_btn": "Start a Project",
+      "hero.badge": "Available for Strategic Design Contracts 2025 • Visual Identity",
+      "hero.role": "Certified Senior Graphic Designer & Identity Strategist",
+      "hero.name": "Akram Al-Haidari",
+      "hero.tagline": "Senior Visual Architect",
+      "hero.description": "Graphic designer crafting iconic visual languages from raw ideas, turning intricate details into timeless identities that leave lasting market resonance and distinction.",
+      "hero.btnWork": "Explore My Work",
+      "hero.btnContact": "Get in Touch",
+      "hero.statNum1": "+120",
+      "hero.statNum2": "+85",
+      "hero.statNum3": "+5",
+      "stats.p1": "Delivered Projects",
+      "stats.p2": "Satisfied Clients",
+      "stats.p3": "Years Experience",
+      "stats.badge": "Track Record & Creative Impact • By the Numbers",
+      "stats.heading": "Numbers Reflecting Trust & Excellence",
+      "stats.sub": "Delivering tailored visual solutions that elevate your brand's authority, backed by years of rigorous craftsmanship and architectural precision.",
+      "stats.card1.title": "Completed Projects",
+      "stats.card1.sub": "High-precision design executions answering the demands of premium luxury markets.",
+      "stats.card2.title": "Trusted Clients",
+      "stats.card2.sub": "Successful regional & global enterprise partners spanning diverse industries.",
+      "stats.card3.title": "Years of Experience",
+      "stats.card3.sub": "Continuous mastery of digital compositing and avant-garde visual systems.",
+      "stats.card4.title": "Visual Assets Crafted",
+      "stats.card4.sub": "From corporate identity guides to social campaigns and commercial billboards.",
+      "portfolio.tag": "Curated Portfolio",
+      "portfolio.title": "Precision-Engineered Works",
+      "portfolio.sub": "Browse flagship design milestones spanning identity systems, print collateral, and cinematic advertising.",
+      "portfolio.hint": "Click any project card to inspect full high-resolution case details",
+      "cat.all": "All Projects",
+      "cat.identity": "Visual Identity",
+      "cat.logo": "Logo Design",
+      "cat.social": "Social Media Suites",
+      "p1.badge": "Visual Identity",
+      "p1.category": "Brand Architecture • Visual Identity",
+      "p1.title": "AURA Studio Visual Identity",
+      "p1.desc": "Complete visual identity overhaul featuring geometric monograms, bespoke typography guidelines, and luxury silver foil print collateral.",
+      "p2.badge": "Logo Design",
+      "p2.category": "Iconic Monogram Logo",
+      "p2.title": "FinTech Capital Monogram & Platform",
+      "p2.desc": "Blending geometric Kufic calligraphy with cryptographic currency motifs to establish institutional authority.",
+      "p3.badge": "Social Media",
+      "p3.category": "Integrated Social Suite",
+      "p3.title": "Aurora Timepieces Campaign Suite",
+      "p3.desc": "Strategic social media launch campaign on Instagram & Twitter achieving a +140% engagement surge in launch week.",
+      "p4.badge": "Social Media",
+      "p4.category": "Social Series • سلسلة سوشيال ميديا",
+      "p4.title": "Design Basics — Cover",
+      "p4.desc": "Cover of the \"Design Basics\" Instagram series: large Arabic typography with a gold accent on a light backdrop.",
+      "p5.badge": "Social Media",
+      "p5.category": "Social Series • سلسلة سوشيال ميديا",
+      "p5.title": "Design Basics — The Message",
+      "p5.desc": "A slide on the gap between a beautiful design and a successful one: not every beautiful design is a successful design.",
+      "p6.badge": "Social Media",
+      "p6.category": "Social Series • سلسلة سوشيال ميديا",
+      "p6.title": "Design Basics — Three Rules",
+      "p6.desc": "A slide explaining three rules that strengthen any design: contrast, visual hierarchy, and negative space.",
+      "services.tag": "Specialized Solutions",
+      "services.title": "Elite Graphic Design Capabilities",
+      "services.sub": "Strategic visual engineering combining psychological consumer insight with technical perfection to secure market leadership.",
+      "s1.tag": "Holistic Brand Systems",
+      "s1.title": "Brand Identity & Monograms",
+      "s1.desc": "Engineering complete visual systems and foundational monograms, including color palettes, type scale, and comprehensive guidelines.",
+      "s2.tag": "Modern Digital Experiences",
+      "s2.title": "UI/UX & Interactive Interfaces",
+      "s2.desc": "Designing high-conversion digital interfaces and seamless web experiences responsive across all screens with effortless ergonomics.",
+      "s3.tag": "Marketing & Visual Campaigns",
+      "s3.title": "Commercial Advertising & Media",
+      "s3.desc": "Crafting cinematic advertising campaigns, corporate print collateral, and bespoke luxury packaging that maximize market reach.",
+      "services.order": "Request This Service",
+      "modal.specs": "Artistic Methodology & Vision:",
+      "modal.cta": "Commission Similar Project",
+      "cta.heading": "Have an Upcoming Project?",
+      "cta.sub": "I would be thrilled to transform your vision into a tangible visual experience that cements your market presence.",
+      "cta.waBtn": "Direct WhatsApp Chat",
+      "cta.exploreBtn": "Explore Case Studies",
+      "cta.badge1": "Fast Direct Response",
+      "cta.badge2": "Strict Project NDA",
+      "footer.name": "Akram Al-Haidari | Visual Architect",
+      "footer.bio": "Bespoke graphic design studio specializing in haute visual identities, digital experiences, and avant-garde brand architecture worldwide.",
+      "footer.linksTitle": "Quick Navigation",
+      "footer.l1": "Home",
+      "footer.l2": "Curated Portfolio & Archives",
+      "footer.l3": "Technical Solutions & Services",
+      "footer.l4": "About Designer & Manifesto",
+      "footer.l5": "Client Endorsements",
+      "footer.contactTitle": "Contact & Collaboration",
+      "footer.contactSub": "Available for strategic design contracts and international collaborations.",
+      "footer.copy": "© 2025 Akram Al-Haidari. All rights reserved. Crafted with digital precision."
+    }
+  };
+
+  const drawerTexts = {
+    ar: {
+      brand_name: "أكرم الحيدري",
+      brand_role: "مصمم جرافيك & فنان بصري",
+      home: "الرئيسية",
+      works: "أعمالي وسجل المشاريع",
+      services: "خدماتي والحلول الفنية",
+      about: "من أنا والبيان الفني",
+      testimonials: "آراء العملاء والشركاء",
+      contact: "تواصل معي",
+      lang_label: "اللغة / Language",
+      theme_label: "المظهر / Theme",
+      start_project: "ابدأ مشروعك الفاخر",
+      whatsapp_chat: "محادثة واتساب مباشرة",
+      copyright: "© 2025 أكرم الحيدري. جميع الحقوق محفوظة."
+    },
+    en: {
+      brand_name: "Akram Al-Haidari",
+      brand_role: "Graphic Designer & Visual Artist",
+      home: "Home",
+      works: "Curated Works & Projects",
+      services: "Specialized Services",
+      about: "About & Manifesto",
+      testimonials: "Client Endorsements",
+      contact: "Contact Me",
+      lang_label: "Language / اللغة",
+      theme_label: "Theme / المظهر",
+      start_project: "Start Your Project",
+      whatsapp_chat: "WhatsApp Quick Chat",
+      copyright: "© 2025 Akram Al-Haidari. All rights reserved."
+    }
+  };
+
+  const bottomNavTexts = {
+    ar: { home: "الرئيسية", works: "الأعمال", services: "خدماتي", contact: "تواصل" },
+    en: { home: "Home", works: "Works", services: "Services", contact: "Contact" }
+  };
+
+  const projectDetails = {
+    "1": {
+      title_ar: "هوية استوديو المعمار الرفيع (AURA Studio)",
+      title_en: "AURA High Architecture Identity",
+      category_ar: "الهوية البصرية",
+      category_en: "Visual Identity",
+      desc_ar: "تطوير هوية بصرية كاملة تشمل الشعار الهندسي، نظم الطباعة، ومطبوعات فاخرة بلمسات الفويل الفضي والأسود المطفي.",
+      desc_en: "Full brand identity system featuring geometric monogram, bespoke typography guidelines, and luxury silver foil print collateral.",
+      rationale_ar: "تم بناء الشعار بالاعتماد على النسبة الذهبية والخطوط العمودية التي تعكس الصمود والشموخ المعماري مع درجات متدرجة من السيان والرمادي الداكن.",
+      rationale_en: "Constructed utilizing the golden ratio and vertical architectural lines reflecting stature, utilizing deep dark greys and cyan radiance.",
+      tools: ["Adobe Illustrator", "Photoshop", "InDesign", "Grid Architecture"],
+      img: "work-aura.jpg"
+    },
+    "2": {
+      title_ar: "شعار منصة فنتك كابيتال (FinTech Capital)",
+      title_en: "FinTech Capital Monogram Logo",
+      category_ar: "تصميم الشعارات",
+      category_en: "Logo Design",
+      desc_ar: "دمج الخط الكوفي الهندسي برمزية العملات الرقمية لإنشاء علامة راسخة تنبض بالثقة والابتكار التكنولوجي.",
+      desc_en: "Seamless intersection of geometric Kufic script with cryptographic currency motifs to establish institutional authority.",
+      rationale_ar: "صُممت الأيقونة لتعمل بسلاسة من دقة 16px كأيقونة تطبيق إلى لوحات الإعلانات العملاقة دون أن تفقد توازنها البصري.",
+      rationale_en: "Engineered to scale from a 16px favicon app badge to massive airport billboards without losing its geometric purity.",
+      tools: ["Adobe Illustrator", "Mathematical Grid", "Vector Precision"],
+      img: "work-fintech.jpg"
+    },
+    "3": {
+      title_ar: "حملة إطلاق ساعات أورورا (Aurora Timepieces)",
+      title_en: "Aurora Timepieces Social Launch Campaign",
+      category_ar: "تصاميم السوشيال ميديا",
+      category_en: "Social Media",
+      desc_ar: "سلسلة بوستات وسيناريوهات تفاعلية لمنصات إنستغرام وتويتر رفعت التفاعل بنسبة 140% خلال أول أسبوع.",
+      desc_en: "Integrated social campaign suite across Instagram & Twitter achieving a +140% engagement surge in launch week.",
+      rationale_ar: "استخدام أسلوب السايبر-مينيماليزم مع تسليط أضواء نيونية دقيقة لإبراز الحرفية السويسرية للساعة.",
+      rationale_en: "Cyber-minimalist atmosphere with focused neon specular light hits highlighting the fine Swiss craftsmanship.",
+      tools: ["Photoshop Manipulation", "Figma", "Social Layout"],
+      img: "work-aurora.jpg"
+    },
+    "4": {
+      title_ar: "أساسيات التصميم — الغلاف",
+      title_en: "Design Basics — Cover",
+      category_ar: "سلسلة سوشيال ميديا",
+      category_en: "Social Series",
+      desc_ar: "غلاف سلسلة «أساسيات التصميم» على إنستغرام: تايبوغرافي عربي كبير بلمسة ذهبية على خلفية فاتحة.",
+      desc_en: "Cover of the Design Basics Instagram series: large Arabic typography with a gold accent on a light backdrop.",
+      rationale_ar: "أسلوب نظيف: بورتريه على خلفية فاتحة، تايبوغرافي عربي كبير، وتسلسل واضح للرسالة مع لمسة ذهبية موحّدة في السلسلة.",
+      rationale_en: "A clean system: portrait on a light backdrop, large Arabic typography and a clear reading order, tied together by one gold accent.",
+      tools: ["Instagram Carousel", "Arabic Typography"],
+      img: "design-basics-1.jpg"
+    },
+    "5": {
+      title_ar: "أساسيات التصميم — الرسالة",
+      title_en: "Design Basics — The Message",
+      category_ar: "سلسلة سوشيال ميديا",
+      category_en: "Social Series",
+      desc_ar: "شريحة تعالج الفرق بين التصميم الجميل والتصميم الناجح.",
+      desc_en: "A slide on the difference between a beautiful design and a successful one.",
+      rationale_ar: "تسليط الضوء على كلمة واحدة بلون ذهبي لبناء التباين وتوجيه العين إلى فكرة الشريحة.",
+      rationale_en: "One word highlighted in gold builds contrast and pulls the eye to the slide's point.",
+      tools: ["Instagram Carousel", "Arabic Typography"],
+      img: "design-basics-2.jpg"
+    },
+    "6": {
+      title_ar: "أساسيات التصميم — القواعد الثلاث",
+      title_en: "Design Basics — Three Rules",
+      category_ar: "سلسلة سوشيال ميديا",
+      category_en: "Social Series",
+      desc_ar: "شريحة تشرح ثلاث قواعد: التباين، التسلسل البصري، والمساحات الفارغة.",
+      desc_en: "A slide explaining three rules: contrast, visual hierarchy and negative space.",
+      rationale_ar: "ترقيم القواعد بخط واضح مع شرح قصير لكل قاعدة، ومساحة فارغة تسمح للنص بالتنفس.",
+      rationale_en: "Rules numbered with clear type and a one-line explanation each, with negative space letting the text breathe.",
+      tools: ["Instagram Carousel", "Arabic Typography"],
+      img: "design-basics-3.jpg"
+    }
+  };
+
+  // State
+  let currentLang = document.documentElement.getAttribute('lang') || 'ar';
+  let isDark = document.documentElement.classList.contains('dark');
+  let isDrawerOpen = false;
+
+  // DOM Elements
+  const html = document.documentElement;
+  const headerThemeBtn = document.getElementById('theme-toggle');
+  const headerThemeIcon = document.getElementById('header-theme-icon');
+  const drawerThemeBtn = document.getElementById('drawer-theme-toggle');
+  const drawerThemeIcon = document.getElementById('drawer-theme-icon');
+  const drawerThemeText = document.getElementById('drawer-theme-text');
+
+  const langBtnAr = document.getElementById('lang-btn-ar');
+  const langBtnEn = document.getElementById('lang-btn-en');
+  const drawerLangAr = document.getElementById('drawer-lang-ar');
+  const drawerLangEn = document.getElementById('drawer-lang-en');
+
+  // Drawer Elements
+  const drawer = document.getElementById('sidebar-overlay-drawer');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const panel = document.getElementById('sidebar-panel');
+  const openBtn = document.getElementById('open-sidebar-btn');
+  const closeBtn = document.getElementById('close-sidebar-btn');
+  const drawerLinks = document.querySelectorAll('.drawer-link');
+
+  // Robust Drawer Open & Close implementation
+  function openDrawer(e) {
+    if (e) e.stopPropagation();
+    isDrawerOpen = true;
+    if (!drawer || !panel || !backdrop) return;
+    
+    drawer.classList.remove('pointer-events-none', 'opacity-0');
+    drawer.classList.add('pointer-events-auto', 'opacity-100');
+    backdrop.classList.remove('opacity-0');
+    backdrop.classList.add('opacity-100');
+    panel.style.transform = 'translateX(0)';
+    drawer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    if (!isDrawerOpen) return;
+    isDrawerOpen = false;
+    if (!drawer || !panel || !backdrop) return;
+    
+    const isEn = currentLang === 'en';
+    panel.style.transform = isEn ? 'translateX(-100%)' : 'translateX(100%)';
+    backdrop.classList.remove('opacity-100');
+    backdrop.classList.add('opacity-0');
+    drawer.classList.remove('opacity-100');
+    drawer.classList.add('opacity-0');
+    
+    setTimeout(() => {
+      if (!isDrawerOpen) {
+        drawer.classList.remove('pointer-events-auto');
+        drawer.classList.add('pointer-events-none');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+    }, 300);
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+  drawerLinks.forEach(link => link.addEventListener('click', closeDrawer));
+
+  // Sync Language UI
+  function updateLanguage(lang) {
+    currentLang = lang;
+    const isEn = lang === 'en';
+    html.setAttribute('lang', lang);
+    html.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+
+    // Header Language Toggle Buttons State
+    if (langBtnAr && langBtnEn) {
+      if (isEn) {
+        langBtnEn.className = 'px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container shadow-sm transition-all duration-200 cursor-pointer lang-toggle-btn';
+        langBtnAr.className = 'px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all duration-200 cursor-pointer lang-toggle-btn';
+      } else {
+        langBtnAr.className = 'px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container shadow-sm transition-all duration-200 cursor-pointer lang-toggle-btn';
+        langBtnEn.className = 'px-3 sm:px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all duration-200 cursor-pointer lang-toggle-btn';
+      }
+    }
+
+    // Drawer Language Toggle Buttons State
+    if (drawerLangAr && drawerLangEn) {
+      if (isEn) {
+        drawerLangEn.className = 'px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container transition-all cursor-pointer lang-toggle-btn';
+        drawerLangAr.className = 'px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer lang-toggle-btn';
+      } else {
+        drawerLangAr.className = 'px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-white bg-primary-container transition-all cursor-pointer lang-toggle-btn';
+        drawerLangEn.className = 'px-3.5 py-1 rounded-full font-label-md text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer lang-toggle-btn';
+      }
+    }
+
+    // Apply translations
+    document.querySelectorAll('[data-header-i18n]').forEach(el => {
+      const key = el.getAttribute('data-header-i18n');
+      if (i18nData[lang] && i18nData[lang][key]) el.textContent = i18nData[lang][key];
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (i18nData[lang] && i18nData[lang][key]) el.textContent = i18nData[lang][key];
+    });
+
+    document.querySelectorAll('[data-drawer-i18n]').forEach(el => {
+      const key = el.getAttribute('data-drawer-i18n');
+      if (drawerTexts[lang] && drawerTexts[lang][key]) el.textContent = drawerTexts[lang][key];
+    });
+
+    document.querySelectorAll('[data-bottom-i18n]').forEach(el => {
+      const key = el.getAttribute('data-bottom-i18n');
+      if (bottomNavTexts[lang] && bottomNavTexts[lang][key]) el.textContent = bottomNavTexts[lang][key];
+    });
+
+    document.querySelectorAll('[data-nav-i18n]').forEach(el => {
+      const key = el.getAttribute('data-nav-i18n');
+      if (bottomNavTexts[lang] && bottomNavTexts[lang][key]) el.textContent = bottomNavTexts[lang][key];
+    });
+
+    // Adjust drawer panel position classes based on direction
+    if (panel) {
+      if (isEn) {
+        panel.classList.remove('rtl:right-0', 'rtl:border-s');
+        panel.classList.add('ltr:left-0', 'ltr:border-e');
+        if (!isDrawerOpen) panel.style.transform = 'translateX(-100%)';
+      } else {
+        panel.classList.remove('ltr:left-0', 'ltr:border-e');
+        panel.classList.add('rtl:right-0', 'rtl:border-s');
+        if (!isDrawerOpen) panel.style.transform = 'translateX(100%)';
+      }
+    }
+
+    // Update Drawer theme text based on language
+    if (drawerThemeText) {
+      drawerThemeText.textContent = isDark ? (isEn ? 'Dark' : 'داكن') : (isEn ? 'Light' : 'فاتح');
+    }
+
+    // Update active project modal if open
+    const modalEl = document.getElementById('project-modal');
+    if (modalEl && !modalEl.classList.contains('hidden') && activeProjectId) {
+      openModal(activeProjectId);
+    }
+  }
+
+  // Sync Theme UI
+  function updateTheme(dark) {
+    isDark = dark;
+    if (isDark) {
+      html.classList.remove('light');
+      html.classList.add('dark');
+      if (headerThemeIcon) headerThemeIcon.textContent = 'light_mode';
+      if (drawerThemeIcon) drawerThemeIcon.textContent = 'light_mode';
+      if (drawerThemeText) drawerThemeText.textContent = currentLang === 'en' ? 'Dark' : 'داكن';
+    } else {
+      html.classList.remove('dark');
+      html.classList.add('light');
+      if (headerThemeIcon) headerThemeIcon.textContent = 'dark_mode';
+      if (drawerThemeIcon) drawerThemeIcon.textContent = 'dark_mode';
+      if (drawerThemeText) drawerThemeText.textContent = currentLang === 'en' ? 'Light' : 'فاتح';
+    }
+  }
+
+  // Event Listeners for Theme
+  function toggleThemeHandler() {
+    updateTheme(!isDark);
+  }
+
+  if (headerThemeBtn) headerThemeBtn.addEventListener('click', toggleThemeHandler);
+  if (drawerThemeBtn) drawerThemeBtn.addEventListener('click', toggleThemeHandler);
+
+  // Event Listeners for Language
+  if (langBtnAr) langBtnAr.addEventListener('click', () => updateLanguage('ar'));
+  if (langBtnEn) langBtnEn.addEventListener('click', () => updateLanguage('en'));
+  if (drawerLangAr) drawerLangAr.addEventListener('click', () => updateLanguage('ar'));
+  if (drawerLangEn) drawerLangEn.addEventListener('click', () => updateLanguage('en'));
+
+  // Initialize UI with default state
+  updateTheme(isDark);
+  updateLanguage(currentLang);
+
+  // --- Portfolio Filtering ---
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const projectCards = document.querySelectorAll('.project-card');
+
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => {
+        b.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_0_16px_rgba(37,115,230,0.35)]', 'active');
+        b.classList.add('bg-surface-container-high/60', 'text-on-surface-variant');
+      });
+      btn.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_0_16px_rgba(37,115,230,0.35)]', 'active');
+      btn.classList.remove('bg-surface-container-high/60', 'text-on-surface-variant');
+
+      const category = btn.getAttribute('data-category');
+      projectCards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        card.style.display = (category === 'all' || cardCat === category) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // --- Project Modal ---
+  let activeProjectId = null;
+  const modal = document.getElementById('project-modal');
+  const modalClose = document.getElementById('modal-close');
+  const modalTitle = document.getElementById('modal-title');
+  const modalCat = document.getElementById('modal-category');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalRationale = document.getElementById('modal-rationale');
+  const modalTools = document.getElementById('modal-tools');
+  const modalImg = document.getElementById('modal-img');
+  const modalCta = document.getElementById('modal-cta');
+
+  function openModal(id) {
+    activeProjectId = id;
+    const item = projectDetails[id];
+    if (!item) return;
+    const isEn = currentLang === 'en';
+    modalTitle.textContent = isEn ? item.title_en : item.title_ar;
+    modalCat.textContent = isEn ? item.category_en : item.category_ar;
+    modalDesc.textContent = isEn ? item.desc_en : item.desc_ar;
+    modalRationale.textContent = isEn ? item.rationale_en : item.rationale_ar;
+    modalImg.src = item.img;
+    if (modalCta) modalCta.textContent = isEn ? "Commission Similar Project" : "طلب تصميم مشابه لهذا المشروع";
+
+    modalTools.innerHTML = '';
+    item.tools.forEach(tool => {
+      const span = document.createElement('span');
+      span.className = 'px-3 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-primary font-medium theme-card-sub';
+      span.textContent = tool;
+      modalTools.appendChild(span);
+    });
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    activeProjectId = null;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  projectCards.forEach(card => {
+    card.addEventListener('click', () => openModal(card.getAttribute('data-id')));
+  });
+  if (modalClose) modalClose.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (modal && !modal.classList.contains('hidden')) closeModal();
+      if (isDrawerOpen) closeDrawer();
+    }
+  });
+
+  // (in-page navigation is handled by the standalone nav script)
+});
+</script>
+
+
+</body></html>
