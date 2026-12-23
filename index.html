@@ -108,6 +108,30 @@ html.light #sidebar-panel {
     /* leave room under the footer for the floating WhatsApp button and the bottom bar */
     footer { padding-bottom: 11rem !important; }
   }
+
+  /* --- compact bottom bar on phones (laptop unchanged) --- */
+  @media (max-width: 639.98px) {
+    #bottom-navigation-bar {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 0.22rem !important;
+    }
+    #bottom-navigation-bar > div { gap: 1px !important; padding: 0 !important; }
+    #bottom-navigation-bar a {
+      padding: 0.3rem 0.55rem !important;
+      gap: 2px !important;
+    }
+    #bottom-navigation-bar a > div { width: 17px !important; height: 17px !important; }
+    #bottom-navigation-bar a svg { width: 17px !important; height: 17px !important; }
+    #bottom-navigation-bar a span {
+      font-size: 9.5px !important;
+      line-height: 1.15 !important;
+      letter-spacing: 0 !important;
+    }
+    main { padding-bottom: 78px !important; }
+    aside.fixed[style] { bottom: calc(env(safe-area-inset-bottom, 0px) + 62px) !important; }
+    footer { padding-bottom: 8.5rem !important; }
+  }
 </style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script>
 /* Robust navigation: every in-page link closes the drawer and scrolls to its section */
 (function () {
