@@ -91,6 +91,23 @@ html.light #sidebar-panel {
     #hero { padding-top: 0.5rem; padding-bottom: 1.5rem; }
     #hero .w-48.h-48 { width: 10rem; height: 10rem; }
   }
+
+  /* --- fix: keep the document as the only scroll container on touch devices ---
+     overflow-x:hidden on nested wrappers turns them into scroll containers, and
+     overscroll-behavior:none on body stopped the gesture from chaining to the page,
+     so a one-finger swipe did nothing. clip does not create a scroll container. */
+  html, body, main, #portfolio-root, #portfolio-root > div, #portfolio-root > section {
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    touch-action: auto !important;
+  }
+  html, body { overscroll-behavior: auto !important; overflow-y: auto !important; }
+  body { touch-action: pan-y pinch-zoom !important; }
+
+  @media (max-width: 639.98px) {
+    /* leave room under the footer for the floating WhatsApp button and the bottom bar */
+    footer { padding-bottom: 11rem !important; }
+  }
 </style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script>
 /* Robust navigation: every in-page link closes the drawer and scrolls to its section */
 (function () {
